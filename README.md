@@ -18,6 +18,7 @@ This project is a filename slugification variation on [dvcrn/obsidian-filename-h
 - When updating the h1 of a file it will rename the file.
 - Optional delimiter setting to account for filename-based sorting, eg. "1 -- A Title".
 - Opt-in only: Only affects the files that you specify by regex.
+- Per-file opt-out: add `preserve-slug: true` to a file's frontmatter to prevent automatic sync for that file.
 
 ## Use Case
 
@@ -33,6 +34,20 @@ In settings, set *Include Regex Rule* to the path of the folder(s) you want slug
 **Important:** If you are using [obsidian-filename-heading-sync](https://github.com/dvcrn/obsidian-filename-heading-sync), you will need to add this same path to that plugin's *Ignore Regex Rule* to make sure both don't try to process the titles at the same time.
 
 ## Troubleshooting
+
+### Preserving a slug
+
+To stop the plugin from renaming a specific file, add `preserve-slug: true` to its frontmatter:
+
+```yaml
+---
+preserve-slug: true
+---
+```
+
+Both `true` and `"true"` are accepted (Obsidian sometimes quotes the value automatically).
+
+The automatic sync will be skipped for that file. The "Force slugify filename" command will still rename the file if you need to override this.
 
 ### Sorting
 

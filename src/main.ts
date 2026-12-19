@@ -96,12 +96,13 @@ export default class FilenameSlugHeadingSyncPlugin extends Plugin {
     if (this.app.workspace.getActiveFile() !== file) return;
     if (!this.fileIsIncluded(file, file.path)) return;
 
-    this.forceRenameFile(file);
+    this.forceRenameFile(file, true);
   }
 
-  forceRenameFile(file: TFile) {
+  forceRenameFile(file: TFile, respectPreserveSlug = false) {
     void this.app.vault.read(file).then(async (data) => {
       const lines = data.split('\n');
+      if (respectPreserveSlug && this.hasPreserveSlug(lines)) return;
       const start = this.findNoteStart(lines);
       const heading = this.findHeading(lines, start);
 
@@ -127,6 +128,16 @@ export default class FilenameSlugHeadingSyncPlugin extends Plugin {
       await this.app.fileManager.renameFile(file, newPath);
       this.isRenameInProgress = false;
     });
+  }
+
+  hasPreserveSlug(fileLines: string[]): boolean {
+    if (fileLines[0] !== '---') return false;
+    for (let i = 1; i < fileLines.length; i++) {
+      if (fileLines[i] === '---') return false;
+      const line = fileLines[i];
+      if (line !== undefined && /^preserve-slug\s*:\s*["']?true["']?\s*$/i.test(line)) return true;
+    }
+    return false;
   }
 
   findNoteStart(fileLines: string[]): number {
